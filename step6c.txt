@@ -1,0 +1,43 @@
+Install tailwind differently.
+Run from inside the web/ folder:
+
+cd web
+npm install -D tailwindcss@3 postcss autoprefixer
+
+Then create tailwind.config.js manually
+in the web/ folder with this content:
+
+/** @type {import('tailwindcss').Config} */
+module.exports = {
+  content: [
+    "./src/**/*.{html,ts}"
+  ],
+  theme: {
+    extend: {
+      colors: {
+        'rm-blue': '#003d80',
+        'rm-blue-light': '#0090c8',
+        'rm-orange': '#d95a1e',
+        'rm-bg': '#e8edf2',
+        'rm-sidebar': '#172032',
+        'rm-text': '#1e293b',
+      }
+    },
+  },
+  plugins: [],
+}
+
+Then open web/src/styles.css and replace
+all content with:
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  background-color: #e8edf2;
+  color: #1e293b;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+Confirm all done.

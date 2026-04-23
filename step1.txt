@@ -1,0 +1,52 @@
+Create a monorepo for a .NET 9 Web API
+and Angular 18 app called Smart Maintenance.
+
+Create these two folders:
+api/
+web/
+
+In api/ create AMR.Api.csproj:
+
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>SmartMaintenance.Api</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="9.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.0">
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="6.8.1" />
+  </ItemGroup>
+</Project>
+
+In api/ create appsettings.json:
+{
+  "ConnectionStrings": {
+    "Default": "Data Source=amr.db"
+  },
+  "Claude": {
+    "ApiKey": "",
+    "Model": "claude-opus-4-5",
+    "BaseUrl": "https://api.anthropic.com"
+  },
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  },
+  "AllowedHosts": "*"
+}
+
+In api/ create appsettings.Development.json:
+{
+  "DetailedErrors": true
+}
+
+Confirm every file created.
+Do not write any C# code yet.

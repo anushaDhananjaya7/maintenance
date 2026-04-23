@@ -1,0 +1,18 @@
+Update the brand colors throughout the app.
+
+Change every instance of #003d80 to #004ea3
+Change every instance of #172032 to #1e2d40
+
+This affects these files:
+- web/src/app/app.component.ts
+- web/src/app/features/landing/landing.component.ts
+- web/src/app/features/dashboard/dashboard.component.ts
+- web/src/app/features/tenant/tenant.component.ts
+- web/src/app/features/predictions/predictions.component.ts
+- web/src/styles.css
+
+Also update tailwind.config.js:
+Change rm-blue from #003d80 to #004ea3
+Change rm-sidebar from #172032 to #1e2d40
+
+Make all these changes now and confirm.

@@ -1,0 +1,329 @@
+Replace the side panel section inside
+web/src/app/features/dashboard/dashboard.component.ts
+
+Find the section that starts with:
+<!-- Side Panel -->
+@if (selected()) {
+
+Replace the entire side panel div
+(everything from the fixed right-0 div
+to its closing div) with this:
+
+      <div class="fixed right-0 top-0 h-full z-50 shadow-xl overflow-y-auto"
+        style="width:520px; background:white; border-left:1px solid #e2e8f0;">
+
+        <!-- Panel Header -->
+        <div class="flex items-center justify-between px-6 py-4"
+          style="border-bottom:1px solid #e2e8f0; background:#f8fafc;">
+          <div>
+            <p class="font-medium text-sm" style="color:#1e293b;">
+              Service Issue Draft
+            </p>
+            <p class="text-xs mt-0.5" style="color:#64748b;">
+              Pre-filled by Orion AI · Pending manager approval
+            </p>
+          </div>
+          <button (click)="selected.set(null)"
+            class="text-lg px-2" style="color:#94a3b8;">✕</button>
+        </div>
+
+        <!-- STEP 1: Issue Description -->
+        <div class="px-6 py-4" style="border-bottom:1px solid #e2e8f0;">
+          <p class="text-xs font-medium uppercase tracking-wider mb-3"
+            style="color:#94a3b8;">Step 1 · Issue Description</p>
+
+          <div class="mb-3">
+            <p class="text-xs mb-1" style="color:#64748b;">Title ✨</p>
+            <div class="px-3 py-2 rounded text-sm"
+              style="background:#eff6ff; border:0.5px solid #bfdbfe; color:#1e293b;">
+              {{ selected()!.category ?? 'Maintenance' }} Issue ·
+              {{ selected()!.unitLabel }}
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <p class="text-xs mb-1" style="color:#64748b;">
+              Tenant Raw Text (original)
+            </p>
+            <div class="px-3 py-2 rounded text-sm"
+              style="background:#f8fafc; border:0.5px solid #e2e8f0;
+                     color:#334155; line-height:1.6; font-style:italic;">
+              "{{ selected()!.rawText }}"
+            </div>
+          </div>
+
+          <div>
+            <p class="text-xs mb-1" style="color:#64748b;">
+              Description ✨
+            </p>
+            <div class="px-3 py-2 rounded text-sm"
+              style="background:#eff6ff; border:0.5px solid #bfdbfe;
+                     color:#1e293b; line-height:1.6;">
+              {{ selected()!.aiSummary ?? 'Pending AI analysis' }}
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 2: Issue Links -->
+        <div class="px-6 py-4" style="border-bottom:1px solid #e2e8f0;">
+          <p class="text-xs font-medium uppercase tracking-wider mb-3"
+            style="color:#94a3b8;">Step 2 · Issue Links</p>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <p class="text-xs mb-1" style="color:#64748b;">
+                Current Tenant ✨
+              </p>
+              <div class="px-3 py-2 rounded text-sm"
+                style="background:#eff6ff; border:0.5px solid #bfdbfe;
+                       color:#1e293b;">
+                {{ selected()!.tenantName }}
+              </div>
+            </div>
+            <div>
+              <p class="text-xs mb-1" style="color:#64748b;">Unit ✨</p>
+              <div class="px-3 py-2 rounded text-sm"
+                style="background:#eff6ff; border:0.5px solid #bfdbfe;
+                       color:#1e293b;">
+                {{ selected()!.unitLabel }}
+              </div>
+            </div>
+            <div class="col-span-2">
+              <p class="text-xs mb-1" style="color:#64748b;">Property ✨</p>
+              <div class="px-3 py-2 rounded text-sm"
+                style="background:#eff6ff; border:0.5px solid #bfdbfe;
+                       color:#1e293b;">
+                {{ selected()!.propertyId }}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 3: Issue Details -->
+        <div class="px-6 py-4" style="border-bottom:1px solid #e2e8f0;">
+          <p class="text-xs font-medium uppercase tracking-wider mb-3"
+            style="color:#94a3b8;">Step 3 · Issue Details</p>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <p class="text-xs mb-1" style="color:#64748b;">
+                Category ✨
+              </p>
+              <div class="px-3 py-2 rounded text-sm"
+                style="background:#eff6ff; border:0.5px solid #bfdbfe;
+                       color:#1e293b;">
+                {{ selected()!.category ?? '—' }}
+              </div>
+            </div>
+            <div>
+              <p class="text-xs mb-1" style="color:#64748b;">
+                Priority ✨
+              </p>
+              <div class="px-3 py-2 rounded text-sm font-medium"
+                [style.background]="urgencyBg(selected()!.urgency ?? '')"
+                [style.color]="urgencyColor(selected()!.urgency ?? '')"
+                style="border:0.5px solid #e2e8f0;">
+                {{ selected()!.urgency ?? '—' }}
+              </div>
+            </div>
+            <div>
+              <p class="text-xs mb-1" style="color:#64748b;">Status</p>
+              <div class="px-3 py-2 rounded text-sm"
+                style="background:#f8fafc; border:0.5px solid #e2e8f0;
+                       color:#475569;">
+                New
+              </div>
+            </div>
+            <div>
+              <p class="text-xs mb-1" style="color:#64748b;">
+                Assigned To User
+              </p>
+              <div class="px-3 py-2 rounded text-sm"
+                style="background:#f8fafc; border:0.5px solid #e2e8f0;
+                       color:#475569;">
+                Pending assignment
+              </div>
+            </div>
+            <div>
+              <p class="text-xs mb-1" style="color:#64748b;">
+                Vendor ✨
+              </p>
+              <div class="px-3 py-2 rounded text-sm"
+                style="background:#eff6ff; border:0.5px solid #bfdbfe;
+                       color:#1e293b;">
+                {{ selected()!.assignedVendorName ?? 'To be assigned' }}
+                @if (selected()!.vpiScore) {
+                  <span class="ml-1 text-xs" style="color:#64748b;">
+                    VPI {{ selected()!.vpiScore }}
+                  </span>
+                }
+              </div>
+            </div>
+            <div>
+              <p class="text-xs mb-1" style="color:#64748b;">
+                AI Confidence ✨
+              </p>
+              <div class="px-3 py-2 rounded text-sm"
+                style="background:#eff6ff; border:0.5px solid #bfdbfe;
+                       color:#1e293b;">
+                {{ selected()!.confidence ?
+                   (selected()!.confidence * 100).toFixed(0) + '%' : '—' }}
+              </div>
+            </div>
+            <div>
+              <p class="text-xs mb-1" style="color:#64748b;">
+                Estimated Cost ✨
+              </p>
+              <div class="px-3 py-2 rounded text-sm"
+                style="background:#eff6ff; border:0.5px solid #bfdbfe;
+                       color:#1e293b;">
+                {{ selected()!.estimatedCost ?
+                   '$' + selected()!.estimatedCost!.toFixed(0) : '—' }}
+              </div>
+            </div>
+            <div>
+              <p class="text-xs mb-1" style="color:#64748b;">
+                Prediction Flag ✨
+              </p>
+              <div class="px-3 py-2 rounded text-sm"
+                [style.background]="selected()!.predictionConfirmed ?
+                  '#fef3c7' : '#f8fafc'"
+                [style.color]="selected()!.predictionConfirmed ?
+                  '#92400e' : '#94a3b8'"
+                style="border:0.5px solid #e2e8f0;">
+                {{ selected()!.predictionConfirmed ?
+                   '⚠ Predicted Risk Confirmed' : 'No prior flag' }}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 4: Dates -->
+        <div class="px-6 py-4" style="border-bottom:1px solid #e2e8f0;">
+          <p class="text-xs font-medium uppercase tracking-wider mb-3"
+            style="color:#94a3b8;">Step 4 · Dates</p>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <p class="text-xs mb-1" style="color:#64748b;">
+                Open Date ✨
+              </p>
+              <div class="px-3 py-2 rounded text-sm"
+                style="background:#eff6ff; border:0.5px solid #bfdbfe;
+                       color:#1e293b;">
+                {{ selected()!.createdAt | date:'MMM d, y h:mm a' }}
+              </div>
+            </div>
+            <div>
+              <p class="text-xs mb-1" style="color:#64748b;">
+                Due Date ✨
+              </p>
+              <div class="px-3 py-2 rounded text-sm"
+                style="background:#eff6ff; border:0.5px solid #bfdbfe;
+                       color:#1e293b;">
+                {{ selected()!.urgency === 'EMERGENCY' ? 'Today' :
+                   selected()!.urgency === 'HIGH' ? 'Within 24 hours' :
+                   selected()!.urgency === 'MEDIUM' ? 'Within 3 days' :
+                   'Within 7 days' }}
+              </div>
+            </div>
+            <div class="col-span-2">
+              <p class="text-xs mb-1" style="color:#64748b;">Submitted</p>
+              <div class="px-3 py-2 rounded text-sm"
+                style="background:#f8fafc; border:0.5px solid #e2e8f0;
+                       color:#475569;">
+                {{ selected()!.createdAt | date:'MMM d, y h:mm a' }}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 5: UDF -->
+        <div class="px-6 py-4" style="border-bottom:1px solid #e2e8f0;">
+          <p class="text-xs font-medium uppercase tracking-wider mb-3"
+            style="color:#94a3b8;">Step 5 · User Defined Fields</p>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <p class="text-xs mb-1" style="color:#64748b;">
+                Submission ID ✨
+              </p>
+              <div class="px-3 py-2 rounded text-sm"
+                style="background:#eff6ff; border:0.5px solid #bfdbfe;
+                       color:#1e293b;">
+                {{ selected()!.submissionId }}
+              </div>
+            </div>
+            <div>
+              <p class="text-xs mb-1" style="color:#64748b;">
+                Source
+              </p>
+              <div class="px-3 py-2 rounded text-sm"
+                style="background:#eff6ff; border:0.5px solid #bfdbfe;
+                       color:#1e293b;">
+                rmResident App
+              </div>
+            </div>
+            <div>
+              <p class="text-xs mb-1" style="color:#64748b;">
+                AI Model ✨
+              </p>
+              <div class="px-3 py-2 rounded text-sm"
+                style="background:#eff6ff; border:0.5px solid #bfdbfe;
+                       color:#1e293b;">
+                Orion AI · Claude
+              </div>
+            </div>
+            <div>
+              <p class="text-xs mb-1" style="color:#64748b;">
+                Processing Time ✨
+              </p>
+              <div class="px-3 py-2 rounded text-sm"
+                style="background:#eff6ff; border:0.5px solid #bfdbfe;
+                       color:#1e293b;">
+                &lt; 3 seconds
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 6: Manager Decision -->
+        <div class="px-6 py-4">
+          <p class="text-xs font-medium uppercase tracking-wider mb-3"
+            style="color:#94a3b8;">Step 6 · Manager Decision</p>
+
+          <div class="p-3 rounded mb-4 text-xs"
+            style="background:#eff6ff; border:0.5px solid #bfdbfe;
+                   color:#1e4ed8; line-height:1.6;">
+            ✨ Fields marked with ✨ were pre-filled by Orion AI.
+            Review and approve to create this service issue in
+            Rent Manager.
+          </div>
+
+          <div class="flex gap-3">
+            @if (selected()!.requiresApproval) {
+              <button (click)="approveSelected()"
+                class="flex-1 py-3 rounded text-white text-sm font-medium"
+                style="background:#004ea3;">
+                ✓ Approve · Create Service Issue
+              </button>
+              <button (click)="rejectSelected()"
+                class="px-4 py-3 rounded text-sm"
+                style="background:#f1f5f9; color:#475569;">
+                ✗ Reject
+              </button>
+            } @else {
+              <div class="flex-1 text-sm px-4 py-3 rounded text-center"
+                style="background:#f0fdf4; color:#166534;">
+                ✓ {{ selected()!.statusBadge }}
+                @if (selected()!.approvedAt) {
+                  · {{ selected()!.approvedAt | date:'MMM d, h:mm a' }}
+                }
+              </div>
+            }
+          </div>
+        </div>
+
+      </div>
+
+Confirm the file was updated.

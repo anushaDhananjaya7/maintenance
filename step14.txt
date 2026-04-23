@@ -1,0 +1,114 @@
+Update api/Controllers/SubmissionsController.cs
+
+Find the Create method.
+After parsing the Claude response
+add token tracking.
+
+First update the response parsing
+section to also capture token usage.
+
+Find this section in the Create method:
+var body = await response.Content.ReadAsStringAsync();
+var doc = JsonDocument.Parse(body);
+var text = doc.RootElement
+    .GetProperty("content")[0]
+    .GetProperty("text").GetString() ?? "";
+
+Add these lines right after parsing body:
+int inputTokens = 0;
+int outputTokens = 0;
+try {
+    inputTokens = doc.RootElement
+        .GetProperty("usage")
+        .GetProperty("input_tokens").GetInt32();
+    outputTokens = doc.RootElement
+        .GetProperty("usage")
+        .GetProperty("output_tokens").GetInt32();
+} catch { }
+
+Then add these fields to SubmissionState model
+in api/Models/SubmissionState.cs:
+
+public int? TokensUsed { get; set; }
+public decimal? ApiCost { get; set; }
+public double? ProcessingSeconds { get; set; }
+
+Then in the Create method
+after setting submission.AiSummary add:
+
+submission.TokensUsed = inputTokens + outputTokens;
+submission.ApiCost = Math.Round(
+    (decimal)(inputTokens * 0.000015 +
+    outputTokens * 0.000075), 6);
+
+Also add a stopwatch at the top
+of the Create method before
+the Claude call:
+
+var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+
+And after the Claude call completes:
+stopwatch.Stop();
+submission.ProcessingSeconds =
+    Math.Round(stopwatch.Elapsed.TotalSeconds, 2);
+
+Then add TokensUsed, ApiCost,
+ProcessingSeconds to the
+ApiService interface in
+web/src/app/core/api.service.ts:
+
+tokensUsed: number | null;
+apiCost: number | null;
+processingSeconds: number | null;
+
+Then update the success box in
+web/src/app/features/tenant/tenant.component.ts
+
+Find the success state section
+and replace the @if (aiResult()) block with:
+
+@if (aiResult()) {
+  <div class="mt-3 pt-3"
+    style="border-top:1px solid #bbf7d0;">
+    <p class="text-xs font-medium mb-2"
+      style="color:#15803d;">
+      ✨ Orion AI Analysis
+    </p>
+    <div class="grid grid-cols-2 gap-1 text-xs">
+      <span style="color:#64748b;">Category</span>
+      <span style="color:#1e293b; font-weight:500;">
+        {{ aiResult()!.category }}
+      </span>
+      <span style="color:#64748b;">Urgency</span>
+      <span style="color:#1e293b; font-weight:500;">
+        {{ aiResult()!.urgency }}
+      </span>
+      <span style="color:#64748b;">Confidence</span>
+      <span style="color:#1e293b; font-weight:500;">
+        {{ (aiResult()!.confidence * 100).toFixed(0) }}%
+      </span>
+    </div>
+    <div class="mt-2 pt-2 grid grid-cols-2 gap-1 text-xs"
+      style="border-top:1px solid #bbf7d0;">
+      <span style="color:#64748b;">Tokens used</span>
+      <span style="color:#1e293b;">
+        {{ aiResult()!.tokensUsed ?? '—' }}
+      </span>
+      <span style="color:#64748b;">Cost this call</span>
+      <span style="color:#1e293b; font-weight:500;">
+        ${{ aiResult()!.apiCost?.toFixed(6) ?? '—' }}
+      </span>
+      <span style="color:#64748b;">Processing time</span>
+      <span style="color:#1e293b;">
+        {{ aiResult()!.processingSeconds }}s
+      </span>
+      <span style="color:#64748b;">Model</span>
+      <span style="color:#1e293b;">claude-opus-4-5</span>
+    </div>
+  </div>
+}
+
+After all changes run:
+cd api && dotnet build
+
+Tell me if build succeeded.

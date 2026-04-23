@@ -1,0 +1,131 @@
+Replace web/src/app/features/predictions/predictions.component.ts
+with this complete file:
+
+import { Component, OnInit, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ApiService, Prediction } from '../../core/api.service';
+
+@Component({
+  selector: 'app-predictions',
+  standalone: true,
+  imports: [CommonModule],
+  template: `
+    <div class="p-6">
+
+      <!-- Header -->
+      <div class="mb-6">
+        <h1 class="text-xl font-medium" style="color:#003d80;">
+          Predicted Failures
+        </h1>
+        <p class="text-xs mt-1" style="color:#64748b;">
+          Assets flagged from existing Rent Manager data.
+          No sensors. No IoT. Just your data working harder.
+        </p>
+      </div>
+
+      <!-- Summary chips -->
+      <div class="flex gap-3 mb-6">
+        <div class="px-4 py-2 rounded text-xs font-medium"
+          style="background:#fee2e2; color:#991b1b;">
+          CRITICAL: {{ countByLevel('CRITICAL') }}
+        </div>
+        <div class="px-4 py-2 rounded text-xs font-medium"
+          style="background:#ffedd5; color:#9a3412;">
+          HIGH: {{ countByLevel('HIGH') }}
+        </div>
+        <div class="px-4 py-2 rounded text-xs font-medium"
+          style="background:#fef9c3; color:#854d0e;">
+          MEDIUM: {{ countByLevel('MEDIUM') }}
+        </div>
+        <div class="px-4 py-2 rounded text-xs font-medium"
+          style="background:#dcfce7; color:#166534;">
+          LOW: {{ countByLevel('LOW') }}
+        </div>
+      </div>
+
+      <!-- Prediction List -->
+      <div class="flex flex-col gap-3">
+        @for (p of predictions(); track p.id) {
+          <div class="rounded p-4"
+            style="background:white; border:0.5px solid #e2e8f0;"
+            [style.border-left]="'4px solid ' + levelColor(p.riskLevel)">
+
+            <div class="flex items-start justify-between mb-2">
+              <div>
+                <p class="font-medium text-sm" style="color:#1e293b;">
+                  {{ p.assetMakeModel }}
+                </p>
+                <p class="text-xs mt-0.5" style="color:#64748b;">
+                  {{ p.assetType }} · {{ p.unitLabel }}
+                </p>
+              </div>
+              <span class="text-xs px-2 py-1 rounded font-medium"
+                [style.background]="levelBg(p.riskLevel)"
+                [style.color]="levelColor(p.riskLevel)">
+                {{ p.riskLevel }}
+              </span>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="mb-2">
+              <div class="flex justify-between text-xs mb-1"
+                style="color:#64748b;">
+                <span>Failure Probability</span>
+                <span>{{ p.riskScore }}/100</span>
+              </div>
+              <div class="w-full rounded-full h-2"
+                style="background:#e2e8f0;">
+                <div class="h-2 rounded-full"
+                  [style.width]="p.riskScore + '%'"
+                  [style.background]="levelColor(p.riskLevel)">
+                </div>
+              </div>
+            </div>
+
+            <!-- Reasons -->
+            <p class="text-xs" style="color:#94a3b8;">
+              {{ p.riskReasons }}
+            </p>
+
+          </div>
+        }
+      </div>
+
+    </div>
+  `
+})
+export class PredictionsComponent implements OnInit {
+  predictions = signal<Prediction[]>([]);
+
+  constructor(private api: ApiService) {}
+
+  ngOnInit() {
+    this.api.getPredictions().subscribe(data => this.predictions.set(data));
+  }
+
+  countByLevel(level: string) {
+    return this.predictions().filter(p => p.riskLevel === level).length;
+  }
+
+  levelColor(level: string): string {
+    switch (level) {
+      case 'CRITICAL': return '#dc2626';
+      case 'HIGH': return '#ea580c';
+      case 'MEDIUM': return '#ca8a04';
+      case 'LOW': return '#16a34a';
+      default: return '#64748b';
+    }
+  }
+
+  levelBg(level: string): string {
+    switch (level) {
+      case 'CRITICAL': return '#fee2e2';
+      case 'HIGH': return '#ffedd5';
+      case 'MEDIUM': return '#fef9c3';
+      case 'LOW': return '#dcfce7';
+      default: return '#f1f5f9';
+    }
+  }
+}
+
+Confirm file created.

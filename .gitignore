@@ -1,0 +1,21 @@
+# .NET
+api/bin/
+api/obj/
+api/*.db
+api/*.db-shm
+api/*.db-wal
+api/appsettings.Development.json
+
+# Angular
+web/node_modules/
+web/dist/
+web/.angular/
+
+# IDE
+.vs/
+.vscode/
+*.user
+*.suo
+
+# API Keys - NEVER commit these
+appsettings.Development.json

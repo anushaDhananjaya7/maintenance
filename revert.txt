@@ -1,0 +1,53 @@
+Revert all changes from step14 and step14fix.
+
+1. Open api/Models/SubmissionState.cs
+   Remove these three lines wherever they appear:
+   public int? TokensUsed { get; set; }
+   public decimal? ApiCost { get; set; }
+   public double? ProcessingSeconds { get; set; }
+
+2. Open api/Controllers/SubmissionsController.cs
+   Remove the stopwatch lines:
+   var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+   stopwatch.Stop();
+   submission.ProcessingSeconds = Math.Round(stopwatch.Elapsed.TotalSeconds, 2);
+
+   Remove the token tracking lines:
+   int inputTokens = 0;
+   int outputTokens = 0;
+   and the try catch block that reads usage tokens
+   submission.TokensUsed = inputTokens + outputTokens;
+   submission.ApiCost = Math.Round(...)
+
+3. Open web/src/app/core/api.service.ts
+   In the Submission interface remove:
+   tokensUsed: number | null;
+   apiCost: number | null;
+   processingSeconds: number | null;
+
+4. Open web/src/app/features/tenant/tenant.component.ts
+   Find the @if (aiResult()) block
+   Replace the entire block with:
+   @if (aiResult()) {
+     <div class="mt-2 pt-2"
+       style="border-top:1px solid #bbf7d0;">
+       <p class="text-xs font-medium mb-1">
+         ✨ Orion AI detected:
+       </p>
+       <p class="text-xs">
+         Category: {{ aiResult()!.category }}
+       </p>
+       <p class="text-xs">
+         Urgency: {{ aiResult()!.urgency }}
+       </p>
+       <p class="text-xs">
+         Confidence: {{ (aiResult()!.confidence * 100).toFixed(0) }}%
+       </p>
+     </div>
+   }
+
+5. After all changes run:
+   cd api
+   dotnet build
+
+Tell me if build succeeded or show errors.

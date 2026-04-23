@@ -1,0 +1,23 @@
+Run these commands from the 
+SmartMaintenance root folder:
+
+First go back to root:
+cd ..
+
+Then create Angular app in web folder:
+ng new web --standalone --routing --style=css --skip-git --directory=web
+
+If that also fails try:
+Remove the web folder first:
+rmdir /s /q web
+mkdir web
+cd web
+ng new smart-maintenance --standalone --routing --style=css --skip-git
+
+When prompted about Server-Side Rendering: type N and press Enter
+
+After ng new completes:
+npm install -D tailwindcss postcss autoprefixer
+npx tailwindcss init
+
+Tell me which command worked and confirm completion.

@@ -1,0 +1,38 @@
+Do these three things:
+
+1. Create web/proxy.conf.json with this content:
+{
+  "/api": {
+    "target": "http://localhost:5000",
+    "secure": false,
+    "changeOrigin": true
+  }
+}
+
+2. Open web/angular.json
+Find the "serve" section under "architect"
+It looks like:
+"serve": {
+  "builder": "@angular-devkit/build-angular:dev-server",
+  "configurations": {
+
+Add "options" before "configurations":
+"serve": {
+  "builder": "@angular-devkit/build-angular:dev-server",
+  "options": {
+    "proxyConfig": "proxy.conf.json"
+  },
+  "configurations": {
+
+3. Open web/src/app/core/api.service.ts
+Find this line:
+private base = 'http://localhost:5000/api';
+
+Change it to:
+private base = '/api';
+
+After all three changes:
+Stop ng serve with Ctrl+C
+Run ng serve again
+
+Tell me when done.

@@ -1,0 +1,22 @@
+Open web/src/app/core/api.service.ts
+
+Change this line:
+private base = '/api';
+
+Back to:
+private base = 'http://localhost:5000/api';
+
+Also open api/Program.cs
+Find the CORS policy and change it to:
+
+builder.Services.AddCors(opt =>
+{
+    opt.AddPolicy("Angular", p => p
+        .AllowAnyOrigin()
+        .AllowAnyHeader()
+        .AllowAnyMethod());
+});
+
+Save both files.
+Do not rebuild yet.
+Confirm changes made.

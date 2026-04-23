@@ -1,0 +1,27 @@
+Create a file called .gitignore 
+in the root SmartMaintenance folder
+with this exact content:
+
+# .NET
+api/bin/
+api/obj/
+api/*.db
+api/*.db-shm
+api/*.db-wal
+api/appsettings.Development.json
+
+# Angular
+web/node_modules/
+web/dist/
+web/.angular/
+
+# IDE
+.vs/
+.vscode/
+*.user
+*.suo
+
+*.txt
+
+# API Keys - NEVER commit these
+appsettings.Development.json
