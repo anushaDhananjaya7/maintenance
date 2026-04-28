@@ -53,11 +53,16 @@ public class SubmissionsController : ControllerBase
             UnitLabel = request.UnitLabel,
             PropertyId = request.PropertyId,
             RawText = request.RawText,
+            PhotoUrl = request.PhotoUrl,
             StatusBadge = "Pending Review",
             CurrentPhase = "Submitted",
             RequiresApproval = true,
-            CreatedAt = DateTime.UtcNow,
-            UpdatedAt = DateTime.UtcNow
+            CreatedAt = TimeZoneInfo.ConvertTimeFromUtc(
+                DateTime.UtcNow,
+                TimeZoneInfo.FindSystemTimeZoneById("Eastern Standard Time")),
+            UpdatedAt = TimeZoneInfo.ConvertTimeFromUtc(
+                DateTime.UtcNow,
+                TimeZoneInfo.FindSystemTimeZoneById("Eastern Standard Time"))
         };
 
         // Check prediction cache for this unit
@@ -75,7 +80,9 @@ public class SubmissionsController : ControllerBase
         // Call Claude for analysis
         try
         {
+            var sw = System.Diagnostics.Stopwatch.StartNew();
             var apiKey = _config["Claude:ApiKey"] ?? "";
+            Console.WriteLine("API Key length: " + apiKey.Length);
             var model = _config["Claude:Model"] ?? "claude-opus-4-5";
 
             if (!string.IsNullOrEmpty(apiKey))
@@ -88,7 +95,8 @@ Return ONLY valid JSON with no markdown, no explanation:
   ""category"": ""one of: Plumbing, HVAC, Electrical, Appliance, General"",
   ""urgency"": ""one of: LOW, MEDIUM, HIGH, EMERGENCY"",
   ""confidence"": 0.0 to 1.0,
-  ""summary"": ""one sentence professional summary of the issue""
+  ""summary"": ""one sentence professional summary of the issue"",
+  ""reasoning"": ""one sentence explaining why you chose this category and urgency based on the exact words the tenant used""
 }}";
 
                 var payload = new
@@ -110,6 +118,7 @@ Return ONLY valid JSON with no markdown, no explanation:
                 if (response.IsSuccessStatusCode)
                 {
                     var body = await response.Content.ReadAsStringAsync();
+                    Console.WriteLine("Claude response: " + body);
                     var doc = JsonDocument.Parse(body);
                     var text = doc.RootElement
                         .GetProperty("content")[0]
@@ -124,8 +133,23 @@ Return ONLY valid JSON with no markdown, no explanation:
                     submission.Urgency = result.RootElement.GetProperty("urgency").GetString();
                     submission.Confidence = result.RootElement.GetProperty("confidence").GetDouble();
                     submission.AiSummary = result.RootElement.GetProperty("summary").GetString();
+                    submission.ClaudeReasoning = result.RootElement.GetProperty("reasoning").GetString();
                     submission.StatusBadge = submission.Urgency == "EMERGENCY"
                         ? "Needs Attention" : "Pending Review";
+                    try {
+                        var usageEl = doc.RootElement.GetProperty("usage");
+                        int inputT = usageEl.GetProperty("input_tokens").GetInt32();
+                        int outputT = usageEl.GetProperty("output_tokens").GetInt32();
+                        submission.TokensUsed = inputT + outputT;
+                        submission.ApiCost = Math.Round(
+                            (decimal)inputT * 0.000015m +
+                            (decimal)outputT * 0.000075m, 6);
+                        Console.WriteLine($"Tokens: {inputT} in, {outputT} out");
+                    } catch (Exception ex) {
+                        Console.WriteLine("Token parse error: " + ex.Message);
+                    }
+                    sw.Stop();
+                    submission.ProcessingSeconds = Math.Round(sw.Elapsed.TotalSeconds, 2);
                 }
             }
         }
@@ -188,7 +212,8 @@ public record CreateSubmissionRequest(
     string TenantName,
     string UnitLabel,
     string PropertyId,
-    string RawText
+    string RawText,
+    string? PhotoUrl
 );
 
 public record UpdateSubmissionRequest(

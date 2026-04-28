@@ -22,4 +22,8 @@ public class SubmissionState
     public DateTime? ApprovedAt { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+    public int? TokensUsed { get; set; }
+    public decimal? ApiCost { get; set; }
+    public double? ProcessingSeconds { get; set; }
+    public string? ClaudeReasoning { get; set; }
 }
